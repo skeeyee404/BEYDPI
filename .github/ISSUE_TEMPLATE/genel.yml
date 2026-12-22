@@ -1,0 +1,11 @@
+name: Öneri / genel soru
+description: Yeni özellik isteği, başka site/oyun eklenmesi veya genel bir soru.
+title: "[Öneri] "
+body:
+  - type: textarea
+    id: detay
+    attributes:
+      label: Açıklama
+      description: İsteğini veya sorunu kısaca anlat.
+    validations:
+      required: true

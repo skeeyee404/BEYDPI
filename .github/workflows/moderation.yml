@@ -1,0 +1,50 @@
+name: Issue yorumlarını denetle
+on:
+  issue_comment:
+    types: [created, edited]
+
+permissions:
+  issues: write
+
+jobs:
+  moderate:
+    if: github.event.issue.pull_request == null && github.event.comment.user.login != github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Uzak kod çalıştıran komutları kaldır
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'));
+          const { GITHUB_API_URL, GITHUB_REPOSITORY, GH_TOKEN } = process.env;
+          const endpoint = GITHUB_API_URL + '/repos/' + GITHUB_REPOSITORY + '/issues/comments/' + event.comment.id;
+          const headers = { authorization: 'Bearer ' + GH_TOKEN, accept: 'application/vnd.github+json' };
+
+          function unsafe(body) {
+            const text = body.normalize('NFKC').toLowerCase()
+              .replace(/[\u200b-\u200f\u202a-\u202e\u2060\ufeff\x60]/g, '')
+              .replace(/\\\r?\n/g, ' ');
+            const download = String.raw`(?:irm|iwr|invoke-restmethod|invoke-webrequest|curl(?:\.exe)?|wget(?:\.exe)?)`;
+            const execute = String.raw`(?:iex|invoke-expression)`;
+            const shell = String.raw`(?:powershell|pwsh|bash|sh)(?:\.exe)?`;
+            const direct = new RegExp(String.raw`\b` + execute + String.raw`\b[\s(]+` + download + String.raw`\b`);
+            const webClient = /\b(?:iex|invoke-expression)\b[^\r\n;|]{0,200}\.downloadstring\s*\(/;
+            const pipe = new RegExp(String.raw`\b` + download + String.raw`\b[^\r\n|;]{1,600}\|\s*(?:` + execute + '|' + shell + String.raw`)\b`);
+            return direct.test(text) || webClient.test(text) || pipe.test(text);
+          }
+
+          // Yorum düzenlenmiş veya silinmiş olabilir. Güncel metni yeniden kontrol et.
+          if (!unsafe(event.comment.body)) process.exit(0);
+          const response = await fetch(endpoint, { headers });
+          if (response.status === 404) process.exit(0);
+          if (!response.ok) throw new Error('Yorum okunamadı: ' + response.status);
+          const current = await response.json();
+          if (current.user.id !== event.comment.user.id || !unsafe(current.body)) process.exit(0);
+          const result = await fetch(endpoint, { method: 'DELETE', headers });
+          if (result.status !== 204 && result.status !== 404) throw new Error('Silme başarısız: ' + result.status);
+          console.log('Kaldırılan yorum numarası: ' + event.comment.id);
+          NODE

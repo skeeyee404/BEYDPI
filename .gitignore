@@ -1,0 +1,11 @@
+beydpi.log
+*.bak
+*.zip
+dist/
+__pycache__/
+*.pyc
+*.spec
+beydpi-strategy.txt
+beydpi-dns.txt
+beydpi-rapor.txt
+beydpi-sysdns.json

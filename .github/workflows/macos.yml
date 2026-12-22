@@ -1,0 +1,32 @@
+name: macOS
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['macos/**', 'linux/beydpi.py', '.github/workflows/macos.yml']
+  pull_request:
+    paths: ['macos/**', 'linux/beydpi.py', '.github/workflows/macos.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: python3 -m pip install pyinstaller==6.16.0 certifi
+      - run: bash macos/build.sh
+      - uses: actions/upload-artifact@v6
+        with:
+          name: BEYDPI-${{ matrix.system }}
+          path: dist/*.dmg
+          if-no-files-found: error

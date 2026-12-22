@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Sık Sorulan Sorular ve Sorun Giderme
+    url: https://github.com/skeeyee404/BEYDPI#-sorun-giderme
+    about: Yeni konu açmadan önce sık sorulan sorulara göz at.
+  - name: Nasıl çalışır? (Teknik doküman)
+    url: https://github.com/skeeyee404/BEYDPI/blob/main/NASIL-CALISIR.md
+    about: BEYDPI'nin DNS ve DPI atlatma mekanizmasının ayrıntıları.

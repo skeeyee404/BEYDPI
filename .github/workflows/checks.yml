@@ -1,0 +1,30 @@
+name: Windows ve Linux kontrolleri
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - shell: powershell
+        run: ./tests/tls-flight.ps1
+      - shell: pwsh
+        run: ./tests/tls-flight-live.ps1
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: |
+          bash -n linux/beydpi.sh
+          python3 -m py_compile linux/beydpi.py
+          python3 linux/beydpi.py --help

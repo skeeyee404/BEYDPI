@@ -1,0 +1,13 @@
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.cs  text eol=crlf
+*.md  text eol=lf
+*.sh  text eol=lf
+*.py  text eol=lf
+*.svg text eol=lf
+*.png binary
+
+# ZIP indirmelerinde gereksiz dosyalar
+.gitattributes      export-ignore
+.gitignore          export-ignore
+assets/social-preview.png export-ignore

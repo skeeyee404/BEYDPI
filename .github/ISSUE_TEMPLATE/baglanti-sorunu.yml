@@ -1,0 +1,51 @@
+name: Bağlantı sorunu bildir
+description: Discord veya Roblox açılmıyorsa, Vodafone / operatör sorunu yaşıyorsan bağlantı raporunu gönder.
+title: "[Bağlantı] "
+labels: ["baglanti-sorunu"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Sorunu hızlıca çözebilmemiz için **BEYDPI → Bağlantı testi** sayfasındaki **Raporu kopyala** (veya **Sorunu bize bildir**) butonunu kullanıp raporu aşağıya yapıştır.
+        Yayımlamadan önce kişisel bilgileri çıkar. Ham günlük, hesap bilgisi veya modem etiketi paylaşma. Yorumlarda gönderilen komutları çalıştırma.
+  - type: dropdown
+    id: operator
+    attributes:
+      label: İnternet sağlayıcın (operatör)
+      options:
+        - Türk Telekom
+        - Turkcell Superonline
+        - Vodafone Net (ev interneti)
+        - Vodafone Mobil (4.5G / 5G)
+        - Linyit
+        - TurkNet
+        - Kablonet (Türksat)
+        - Millenicom / Netspeed / Comnet
+        - Diğer (aşağıda belirt)
+    validations:
+      required: true
+  - type: dropdown
+    id: servis
+    attributes:
+      label: Hangi serviste sorun var?
+      options:
+        - İkisi de (Discord + Roblox)
+        - Sadece Discord
+        - Sadece Roblox
+    validations:
+      required: true
+  - type: textarea
+    id: rapor
+    attributes:
+      label: Bağlantı testi raporu
+      description: BEYDPI → Bağlantı testi → "Raporu kopyala" ile aldığın metni buraya yapıştır (Ctrl+V).
+      placeholder: |
+        BEYDPI 2.4.0 bağlantı raporu
+        ...
+    validations:
+      required: true
+  - type: textarea
+    id: aciklama
+    attributes:
+      label: Ek bilgi (isteğe bağlı)
+      description: Hangi işletim sistemini kullanıyorsun? Tarayıcıda mı uygulamada mı sorun var? Discord güncellemede takılıyorsa Discord tanısı özetini de ekleyebilirsin.
